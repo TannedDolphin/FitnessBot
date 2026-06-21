@@ -12,21 +12,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build backend Docker image
+        uses: docker/build-push-action@v5
         with:
-          node-version: 20
-          cache: pnpm
-          cache-dependency-path: backend/pnpm-lock.yaml
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@latest --activate
-      - name: Install backend dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: backend
-      - name: Build backend
-        run: pnpm run build
-        working-directory: backend
+          context: backend
+          file: backend/Dockerfile
+          load: true
+          push: false
+          tags: fitness-backend:ci
+      - name: Inspect built image
+        run: docker image inspect fitness-backend:ci
 
   frontend:
     name: Frontend CI
