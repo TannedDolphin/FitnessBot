@@ -5,13 +5,14 @@ import chatRoutes from "./routes/chat.routes.js";
 import planRoutes from "./routes/plan.routes.js";
 import userRoutes from "./routes/user.routes.js";
 
-dotenv.config({ quiet: true });
+dotenv.config({ quiet: true, path: new URL("../.env", import.meta.url) });
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173")
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
